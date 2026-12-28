@@ -17,7 +17,7 @@ body{display:flex;flex-direction:column;padding:env(safe-area-inset-top) env(saf
 @media (orientation:landscape){#wins{grid-template-rows:none;grid-template-columns:1fr 1fr}}
 .win{position:relative;background:#000;border-radius:12px;overflow:hidden;display:flex;flex-direction:column;border:2px solid var(--line)}
 .win.loud{border-color:var(--acc)}
-.screen{flex:1;position:relative;display:flex;align-items:center;justify-content:center}
+.screen{flex:1;min-height:200px;position:relative;display:flex;align-items:center;justify-content:center}
 .screen>div,.screen iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
 .empty{color:var(--sub);text-align:center;padding:16px;font-size:15px}
 .bar{display:flex;gap:6px;padding:6px;background:var(--panel)}
@@ -27,14 +27,10 @@ body{display:flex;flex-direction:column;padding:env(safe-area-inset-top) env(saf
 .win.loud .snd{background:var(--acc);color:#fff}
 .err{color:var(--acc);font-size:13px;padding:0 8px 6px;background:var(--panel);margin:0;min-height:0}
 .err:empty{display:none}
-#start{display:none;position:fixed;inset:0;background:#000c;z-index:5;align-items:center;justify-content:center;padding:24px}
-#start.open{display:flex}
-#start button{min-height:56px;padding:0 28px;border-radius:16px;border:0;background:var(--acc);color:#fff;font-size:18px;font-weight:700}
 </style>
 </head>
 <body>
 <div id="wins"></div>
-<div id="start"><button id="startBtn" type="button">タップして再生を始める</button></div>
 
 <script>
 {
@@ -92,7 +88,7 @@ function show(k){
   if(!apiReady){$('e'+k).textContent='読み込み中です。少し待ってからもう一度押してください';return}
   if(players[k]){players[k].loadVideoById(id);applySound();return}
   const s=$('s'+k);s.textContent='';const d=document.createElement('div');d.id='p'+k;s.append(d);
-  players[k]=new YT.Player('p'+k,{videoId:id,playerVars:{playsinline:1,autoplay:1,mute:1,rel:0},
+  players[k]=new YT.Player('p'+k,{videoId:id,playerVars:{playsinline:1,rel:0},
     events:{onReady:()=>applySound(),onError:e=>{$('e'+k).textContent='この動画は埋め込みで再生できない設定になっている可能性があります（エラー'+e.data+'）'}}});
 }
 
@@ -101,12 +97,10 @@ function setLoud(k){loud=k;persist();paintLoud();applySound()}
 function paintLoud(){['a','b'].forEach(k=>{$('w'+k).classList.toggle('loud',k===loud);$('m'+k).textContent=k===loud?'音あり':'消音中';$('m'+k).setAttribute('aria-label',k===loud?'この窓は音あり':'この窓の音を出す')})}
 function applySound(){
   ['a','b'].forEach(k=>{const p=players[k];if(!p||!p.mute)return;
-    try{if(k===loud){p.unMute();p.setVolume(100)}else{p.mute()}p.playVideo()}catch(e){}});
+    try{if(k===loud){p.unMute();p.setVolume(100)}else{p.mute()}}catch(e){}});
 }
 
-window.onYouTubeIframeAPIReady=()=>{apiReady=true;['a','b'].forEach(k=>{if($('u'+k).value.trim()&&videoId($('u'+k).value))show(k)});
-  if(Object.keys(ids).length)$('start').classList.add('open')};
-$('startBtn').addEventListener('click',()=>{$('start').classList.remove('open');applySound()});
+window.onYouTubeIframeAPIReady=()=>{apiReady=true;['a','b'].forEach(k=>{if($('u'+k).value.trim()&&videoId($('u'+k).value))show(k)});};
 
 build();
 const sc=document.createElement('script');sc.src='https://www.youtube.com/iframe_api';
